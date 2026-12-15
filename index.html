@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tales of Two Wastelands - Build Maker</title>
+  <style>
+    :root {
+      --bg: #14110f;
+      --panel: #1d1916;
+      --panel-2: #25201c;
+      --border: #4a3f2f;
+      --text: #e6dcc8;
+      --muted: #b8aa93;
+      --accent: #d7a85a;
+      --accent-2: #8fbf7a;
+      --warn: #e07a5f;
+      --good: #9fd18b;
+      --input: #100e0c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      background: radial-gradient(circle at top, #2a231b 0%, var(--bg) 45%), var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+    header {
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, #2a2219, #1a1613);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 0 0 1px #000 inset;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 2rem;
+      color: #f2d28a;
+      letter-spacing: 0.5px;
+    }
+    .subtitle { color: var(--muted); margin: 0; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 0 0 1px #000 inset;
+    }
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      color: #f0c97a;
+      border-bottom: 1px solid #3a3228;
+      padding-bottom: 8px;
+    }
+    .panel h3 {
+      margin: 14px 0 8px;
+      font-size: 0.98rem;
+      color: #e7d3a2;
+    }
+    .muted { color: var(--muted); font-size: 0.92rem; }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0;
+      flex-wrap: wrap;
+    }
+    .special-row {
+      display: grid;
+      grid-template-columns: 120px 44px 1fr 70px 70px;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #2d2722;
+    }
+    .special-row:last-child { border-bottom: none; }
+    .stat-name { font-weight: bold; color: #f0dfbf; }
+    .stat-abbr { color: var(--muted); font-size: 0.85rem; margin-left: 6px; }
+    input[type="range"] { width: 100%; accent-color: #d7a85a; }
+    input[type="number"], select, button {
+      background: var(--input);
+      color: var(--text);
+      border: 1px solid #5a4a36;
+      padding: 6px 8px;
+      font: inherit;
+    }
+    input[type="number"] { width: 64px; }
+    button {
+      cursor: pointer;
+      background: #3a2f22;
+    }
+    button:hover { background: #4a3b2a; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border: 1px solid #5a4a36;
+      background: #1a1714;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .pill.good { color: var(--good); border-color: #4f6a45; }
+    .pill.warn { color: var(--warn); border-color: #7a4a3f; }
+    .summary-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    .traits {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 14px;
+    }
+    .trait {
+      padding: 8px;
+      border: 1px solid #332d27;
+      background: #181512;
+    }
+    .trait label { cursor: pointer; display: flex; gap: 8px; align-items: flex-start; }
+    .trait input { margin-top: 3px; }
+    .trait-name { font-weight: bold; color: #ecdcb8; }
+    .trait-desc { color: var(--muted); font-size: 0.84rem; margin-top: 2px; }
+    .trait.effect { border-color: #4a5a3e; }
+    .skills-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .skill-row {
+      display: grid;
+      grid-template-columns: 160px 54px 70px 70px 1fr;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid #2d2722;
+    }
+    .skill-row.header {
+      font-size: 0.82rem;
+      color: var(--muted);
+      border-bottom: 1px solid #4a3f2f;
+      padding-bottom: 4px;
+    }
+    .skill-name { color: #efe2c7; }
+    .tag-check { display: flex; align-items: center; gap: 6px; }
+    .num { font-variant-numeric: tabular-nums; }
+    .final-val { color: #f3d78f; font-weight: bold; }
+    .bonus-val { color: #a9d89a; }
+    .neg { color: #f0a08d; }
+    .derived {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 16px;
+    }
+    .derived .item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 0;
+      border-bottom: 1px solid #2d2722;
+    }
+    .derived .label { color: var(--muted); }
+    .derived .value { color: #f0dcae; font-variant-numeric: tabular-nums; }
+    .notes {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #332d27;
+    }
+    .notes li { margin: 4px 0; }
+    .implant-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid #2d2722;
+    }
+    .implant-row:last-child { border-bottom: none; }
+    .small { font-size: 0.84rem; color: var(--muted); }
+    .footer-note { margin-top: 16px; color: var(--muted); font-size: 0.85rem; }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 980px) {
+      .grid, .two-col { grid-template-columns: 1fr; }
+      .traits { grid-template-columns: 1fr; }
+      .special-row { grid-template-columns: 100px 44px 1fr 60px 60px; }
+      .skill-row { grid-template-columns: 130px 50px 60px 60px 1fr; font-size: 0.92rem; }
+    }
+    @media (max-width: 680px) {
+      .special-row {
+        grid-template-columns: 90px 44px 1fr;
+        grid-auto-rows: auto;
+      }
+      .special-row .final-col,
+      .special-row .mod-col { justify-self: start; }
+      .skill-row { grid-template-columns: 1fr 50px 55px 55px; }
+      .skill-row .skill-note { grid-column: 1 / -1; }
+      .skill-row.header .skill-note { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Tales of Two Wastelands Build Maker</h1>
+      <p class="subtitle">Plan a Fallout: New Vegas / TTW character: SPECIAL, traits, tagged skills, and permanent DLC bonuses (Old World Blues implants + Lonesome Road).</p>
+    </header>
+
+    <div class="grid">
+      <div>
+        <section class="panel">
+          <h2>1. S.P.E.C.I.A.L.</h2>
+          <div class="summary-bar">
+            <span class="pill" id="points-pill">Points left: 5 / 5</span>
+            <span class="pill">Base total: <span id="base-total">40</span> / 40</span>
+            <button id="reset-special" type="button">Reset SPECIAL</button>
+          </div>
+          <p class="muted" style="margin-top:0;">Each stat starts at 5. You have 5 points to distribute (total 40). Base creation range is 1–10. Final values include traits and permanent bonuses.</p>
+          <div id="special-rows"></div>
+          <div class="notes">
+            <ul>
+              <li><strong>Final</strong> = Base + trait modifiers + OWB implant + Lonesome Road bonus (capped at 10 for calculations).</li>
+              <li>Traits like Four Eyes/Claustrophobia/Early Bird are situational; this planner applies the common base modifier for convenience and shows notes.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>2. Traits</h2>
+          <div class="summary-bar">
+            <span class="pill" id="traits-pill">Traits selected: 0 / 2</span>
+            <span class="muted">Pick up to 2 (optional).</span>
+          </div>
+          <div class="traits" id="traits-list"></div>
+          <p class="muted" style="margin:10px 0 0;">Note: Some trait effects are combat/behavioral and are not shown in skill numbers (e.g., Built to Destroy, Fast Shot). Skilled/Good Natured/Small Frame/Four Eyes are applied to the numbers below.</p>
+        </section>
+
+        <section class="panel">
+          <h2>3. Tag Skills</h2>
+          <div class="summary-bar">
+            <span class="pill" id="tags-pill">Tags selected: 0 / 3</span>
+            <span class="muted">Tagged skills get +15 at character creation.</span>
+          </div>
+          <div class="skills-grid" id="skills-grid"></div>
+        </section>
+      </div>
+
+      <div>
+        <section class="panel">
+          <h2>4. Permanent Bonuses (DLC / Game)</h2>
+
+          <h3>Lonesome Road</h3>
+          <div class="row">
+            <label for="lr-bonus"><strong>+1 to any SPECIAL</strong> (end of Lonesome Road):</label>
+            <select id="lr-bonus">
+              <option value="">None / not chosen</option>
+              <option value="STR">Strength</option>
+              <option value="PER">Perception</option>
+              <option value="END">Endurance</option>
+              <option value="CHA">Charisma</option>
+              <option value="INT">Intelligence</option>
+              <option value="AGI">Agility</option>
+              <option value="LCK">Luck</option>
+            </select>
+          </div>
+
+          <h3>Old World Blues: Spine (Spineless / Reinforced Spine)</h3>
+          <div class="row">
+            <label for="owb-spine"><strong>Spine choice</strong> (Sink Auto-Doc):</label>
+            <select id="owb-spine">
+              <option value="">None / not decided</option>
+              <option value="spineless">Spineless (+1 STR, +1 DT, torso can't be crippled)</option>
+              <option value="reinforced">Reinforced Spine (+2 STR, +2 DT, torso can be crippled)</option>
+            </select>
+          </div>
+          <p class="small" style="margin:6px 0 0;">OWB gives Spineless automatically during the DLC; you can swap to Reinforced Spine (or back) at the Sink Auto-Doc. The STR bonus is applied in this planner, but in-game it does not count toward perk requirements.</p>
+
+          <h3>SPECIAL Implants (New Vegas Medical Clinic)</h3>
+          <div class="summary-bar">
+            <span class="pill" id="implant-pill">Implants used: 0 / 5</span>
+            <span class="pill" id="end-pill">END for slots: 5</span>
+          </div>
+          <p class="muted" style="margin-top:0;">These are the base-game New Vegas SPECIAL implants (purchased from Doctor Usanagi). You can buy one implant per point of <strong>base/permanent Endurance</strong>. The Endurance implant raises END but does <em>not</em> increase implant capacity. Each SPECIAL implant gives +1 to that stat.</p>
+          <div id="implant-list"></div>
+          <p class="small" style="margin:10px 0 0;">Other clinic implants (e.g., Sub-Dermal Armor, Monocyte Breeder) are not listed because they don't affect SPECIAL/skills in this planner.</p>
+
+          <div class="notes">
+            <ul>
+              <li>If an implant would push a stat above 10, the extra point is wasted (the planner warns you).</li>
+              <li>Implant capacity is calculated from Endurance excluding the Endurance implant itself.</li>
+              <li>This planner focuses on SPECIAL/skill-affecting permanent bonuses. OWB also offers Heartless/Cardiac Arrest and Brainless/Big Brained choices (not modeled here).</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>5. Derived Stats (Final)</h2>
+          <div class="derived" id="derived-stats"></div>
+          <div class="notes">
+            <ul>
+              <li>HP shown is level 1 base (95 + END×20). HP/level depends on level.</li>
+              <li>Skill points per level = 10 + (INT × 0.5), rounded down in-game as levels are gained.</li>
+              <li>Carry weight uses final STR (including bonuses).</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Build Summary</h2>
+          <div id="build-summary" class="muted"></div>
+          <div class="row" style="margin-top:12px;">
+            <button id="copy-summary" type="button">Copy summary</button>
+            <span id="copy-status" class="muted"></span>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <p class="footer-note">Made for planning Tales of Two Wastelands / Fallout: New Vegas characters. Rules are based on FNV mechanics; TTW-specific mod changes may vary by version. Always double-check in-game for modpack-specific tweaks.</p>
+  </div>
+
+  <script>
+    const SPECIALS = [
+      { key: 'STR', name: 'Strength' },
+      { key: 'PER', name: 'Perception' },
+      { key: 'END', name: 'Endurance' },
+      { key: 'CHA', name: 'Charisma' },
+      { key: 'INT', name: 'Intelligence' },
+      { key: 'AGI', name: 'Agility' },
+      { key: 'LCK', name: 'Luck' }
+    ];
+
+    const SKILLS = [
+      { key: 'barter', name: 'Barter', stat: 'CHA' },
+      { key: 'energy', name: 'Energy Weapons', stat: 'PER' },
+      { key: 'explosives', name: 'Explosives', stat: 'PER' },
+      { key: 'guns', name: 'Guns', stat: 'AGI' },
+      { key: 'lockpick', name: 'Lockpick', stat: 'PER' },
+      { key: 'medicine', name: 'Medicine', stat: 'INT' },
+      { key: 'melee', name: 'Melee Weapons', stat: 'STR' },
+      { key: 'repair', name: 'Repair', stat: 'INT' },
+      { key: 'science', name: 'Science', stat: 'INT' },
+      { key: 'sneak', name: 'Sneak', stat: 'AGI' },
+      { key: 'speech', name: 'Speech', stat: 'CHA' },
+      { key: 'survival', name: 'Survival', stat: 'END' },
+      { key: 'unarmed', name: 'Unarmed', stat: 'END' }
+    ];
+
+    const TRAITS = [
+      { id: 'built_to_destroy', name: 'Built to Destroy', desc: '+3% critical hit chance, but weapons decay 15% faster.', effects: {} },
+      { id: 'fast_shot', name: 'Fast Shot', desc: 'Guns/energy weapons fire 20% faster, but are 20% less accurate in VATS.', effects: {} },
+      { id: 'four_eyes', name: 'Four Eyes', desc: 'PER -1 when not wearing glasses; PER +2 while wearing glasses (net +1 with glasses). Planner applies -1 base PER.', effects: { special: { PER: -1 } } },
+      { id: 'good_natured', name: 'Good Natured', desc: '+5 Speech, Medicine, Repair, Science, Barter; -5 Energy Weapons, Explosives, Guns, Melee Weapons, Unarmed.', effects: { skills: { speech: 5, medicine: 5, repair: 5, science: 5, barter: 5, energy: -5, explosives: -5, guns: -5, melee: -5, unarmed: -5 } } },
+      { id: 'heavy_handed', name: 'Heavy Handed', desc: 'Melee/unarmed do more damage but less critical hit damage.', effects: {} },
+      { id: 'kamikaze', name: 'Kamikaze', desc: '+10 Action Points, but -2 Damage Threshold.', effects: { derived: { ap: 10, dt: -2 } } },
+      { id: 'loose_cannon', name: 'Loose Cannon', desc: 'Thrown weapons attack 30% faster but have 25% less range.', effects: {} },
+      { id: 'small_frame', name: 'Small Frame', desc: '+1 Agility, but limbs are more easily crippled.', effects: { special: { AGI: 1 } } },
+      { id: 'trigger_discipline', name: 'Trigger Discipline', desc: 'More accurate shots, but fire 20% slower.', effects: {} },
+      { id: 'wild_wasteland', name: 'Wild Wasteland', desc: 'Adds wild and wacky encounters/changes. No numeric stat effect.', effects: {} },
+      { id: 'claustrophobia', name: 'Claustrophobia', desc: '+1 to SPECIAL indoors, -1 outdoors (situational; not auto-applied to final stats).', effects: {} },
+      { id: 'early_bird', name: 'Early Bird', desc: '+2 to SPECIAL from 6am–12pm, -1 from 6pm–6am (situational; not auto-applied).', effects: {} },
+      { id: 'hot_blooded', name: 'Hot Blooded', desc: '+15% damage when health is below 50%, but -2 PER/AGI while low health (situational).', effects: {} },
+      { id: 'logans_loophole', name: "Logan's Loophole", desc: 'No addiction, chems last twice as long; level cap 30 (TTW/mod behavior may vary).', effects: {} },
+      { id: 'skilled', name: 'Skilled', desc: '+5 to every skill, but you gain 10% less XP.', effects: { allSkills: 5 } }
+    ];
+
+    const state = {
+      base: { STR: 5, PER: 5, END: 5, CHA: 5, INT: 5, AGI: 5, LCK: 5 },
+      traits: new Set(),
+      tags: new Set(),
+      lr: '',
+      spine: '',
+      implants: new Set()
+    };
+
+    function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+
+    function pointsUsed() {
+      return Object.values(state.base).reduce((a, b) => a + b, 0);
+    }
+
+    function pointsLeft() {
+      return 40 - pointsUsed();
+    }
+
+    function getTraitById(id) {
+      return TRAITS.find(t => t.id === id);
+    }
+
+    function traitSpecialMods() {
+      const mods = { STR: 0, PER: 0, END: 0, CHA: 0, INT: 0, AGI: 0, LCK: 0 };
+      for (const id of state.traits) {
+        const t = getTraitById(id);
+        if (t && t.effects && t.effects.special) {
+          for (const [k, v] of Object.entries(t.effects.special)) mods[k] += v;
+        }
+      }
+      return mods;
+    }
+
+    function implantMods() {
+      const mods = { STR: 0, PER: 0, END: 0, CHA: 0, INT: 0, AGI: 0, LCK: 0 };
+      for (const key of state.implants) mods[key] += 1;
+      return mods;
+    }
+
+    function lrMod() {
+      const mods = { STR: 0, PER: 0, END: 0, CHA: 0, INT: 0, AGI: 0, LCK: 0 };
+      if (state.lr && mods[state.lr] !== undefined) mods[state.lr] += 1;
+      return mods;
+    }
+
+    function spineMod() {
+      const mods = { STR: 0, PER: 0, END: 0, CHA: 0, INT: 0, AGI: 0, LCK: 0 };
+      if (state.spine === 'spineless') mods.STR += 1;
+      if (state.spine === 'reinforced') mods.STR += 2;
+      return mods;
+    }
+
+    function spineDTBonus() {
+      if (state.spine === 'spineless') return 1;
+      if (state.spine === 'reinforced') return 2;
+      return 0;
+    }
+
+    function finalSpecials() {
+      const t = traitSpecialMods();
+      const im = implantMods();
+      const lr = lrMod();
+      const sp = spineMod();
+      const out = {};
+      for (const s of SPECIALS) {
+        const raw = state.base[s.key] + t[s.key] + im[s.key] + lr[s.key] + sp[s.key];
+        out[s.key] = {
+          base: state.base[s.key],
+          trait: t[s.key],
+          implant: im[s.key],
+          lr: lr[s.key],
+          spine: sp[s.key],
+          raw,
+          final: clamp(raw, 1, 10)
+        };
+      }
+      return out;
+    }
+
+    function implantCapacity() {
+      // Capacity is based on END. The END implant does not increase capacity.
+      const t = traitSpecialMods();
+      const lr = lrMod();
+      const endWithoutEndImplant = state.base.END + t.END + lr.END + (state.implants.has('END') ? 0 : 0);
+      // If the END implant is selected, the actual END is +1 higher, but capacity is not.
+      return clamp(endWithoutEndImplant, 1, 10);
+    }
+
+    function actualEndForDerived() {
+      // For derived stats/slots display, use final END (including END implant).
+      return finalSpecials().END.final;
+    }
+
+    function skillBase(skill, specials) {
+      const statVal = specials[skill.stat].final;
+      const luckVal = specials.LCK.final;
+      const luckBonus = Math.ceil(luckVal / 2);
+      return 2 + (2 * statVal) + luckBonus;
+    }
+
+    function skillModifiers() {
+      const mods = {};
+      for (const sk of SKILLS) mods[sk.key] = 0;
+      for (const id of state.traits) {
+        const t = getTraitById(id);
+        if (!t || !t.effects) continue;
+        if (t.effects.allSkills) {
+          for (const sk of SKILLS) mods[sk.key] += t.effects.allSkills;
+        }
+        if (t.effects.skills) {
+          for (const [k, v] of Object.entries(t.effects.skills)) mods[k] += v;
+        }
+      }
+      return mods;
+    }
+
+    function calcSkills() {
+      const specials = finalSpecials();
+      const mods = skillModifiers();
+      return SKILLS.map(skill => {
+        const base = skillBase(skill, specials);
+        const tag = state.tags.has(skill.key) ? 15 : 0;
+        const trait = mods[skill.key] || 0;
+        const total = base + tag + trait;
+        return { ...skill, base, tag, trait, total };
+      });
+    }
+
+    function derivedStats() {
+      const s = finalSpecials();
+      const str = s.STR.final;
+      const per = s.PER.final;
+      const end = s.END.final;
+      const cha = s.CHA.final;
+      const intv = s.INT.final;
+      const agi = s.AGI.final;
+      const lck = s.LCK.final;
+
+      let ap = 65 + (3 * agi);
+      let dt = 0;
+      for (const id of state.traits) {
+        const t = getTraitById(id);
+        if (t && t.effects && t.effects.derived) {
+          if (t.effects.derived.ap) ap += t.effects.derived.ap;
+          if (t.effects.derived.dt) dt += t.effects.derived.dt;
+        }
+      }
+      dt += spineDTBonus();
+
+      const hp = 95 + (end * 20);
+      const carry = 150 + (str * 10);
+      const melee = (0.5 * str).toFixed(1);
+      const crit = lck;
+      const skillRate = 10 + (0.5 * intv);
+      const poisonRes = (5 * end) - 5;
+      const radRes = (2 * end) - 2;
+      const implantSlots = implantCapacity();
+
+      return [
+        { label: 'Hit Points (Level 1)', value: hp },
+        { label: 'Action Points', value: ap },
+        { label: 'Carry Weight', value: carry + ' lbs' },
+        { label: 'Melee Damage Bonus', value: melee },
+        { label: 'Critical Chance', value: crit + '%' },
+        { label: 'Skill Points / Level', value: skillRate + (Number.isInteger(skillRate) ? '' : ' (avg)') },
+        { label: 'Poison Resistance', value: poisonRes + '%' },
+        { label: 'Radiation Resistance', value: radRes + '%' },
+        { label: 'Implant Capacity (END)', value: implantSlots },
+        { label: 'Damage Threshold (traits/spine)', value: dt }
+      ];
+    }
+
+    function enforceImplantCapacity() {
+      while (state.implants.size > implantCapacity()) {
+        const toRemove = Array.from(state.implants).reverse().find(k => k !== 'END') || Array.from(state.implants)[0];
+        state.implants.delete(toRemove);
+      }
+    }
+
+    function buildSpecials() {
+      const container = document.getElementById('special-rows');
+      container.innerHTML = '';
+      for (const s of SPECIALS) {
+        const row = document.createElement('div');
+        row.className = 'special-row';
+        row.innerHTML = `
+          <div><span class="stat-name">${s.name}</span><span class="stat-abbr">${s.key}</span></div>
+          <input type="number" min="1" max="10" value="${state.base[s.key]}" id="special-num-${s.key}">
+          <input type="range" min="1" max="10" value="${state.base[s.key]}" id="special-range-${s.key}">
+          <div class="mod-col muted num" id="special-mods-${s.key}">—</div>
+          <div class="final-col num" id="special-final-${s.key}"></div>
+        `;
+        container.appendChild(row);
+
+        const num = row.querySelector(`#special-num-${s.key}`);
+        const range = row.querySelector(`#special-range-${s.key}`);
+
+        const applyValue = (raw) => {
+          let val = parseInt(raw, 10);
+          if (Number.isNaN(val)) val = 5;
+          val = clamp(val, 1, 10);
+          const oldVal = state.base[s.key];
+          const otherTotal = pointsUsed() - oldVal;
+          const maxAllowed = clamp(40 - otherTotal, 1, 10);
+          val = Math.min(val, maxAllowed);
+          state.base[s.key] = val;
+          enforceImplantCapacity();
+          syncSpecialUI();
+          renderSkills();
+          renderDerived();
+          renderSummary();
+          renderImplants();
+        };
+
+        num.addEventListener('change', (e) => applyValue(e.target.value));
+        range.addEventListener('input', (e) => applyValue(e.target.value));
+      }
+    }
+
+    function syncSpecialUI() {
+      const specials = finalSpecials();
+      for (const s of SPECIALS) {
+        const info = specials[s.key];
+        const num = document.getElementById(`special-num-${s.key}`);
+        const range = document.getElementById(`special-range-${s.key}`);
+        const mods = document.getElementById(`special-mods-${s.key}`);
+        const finalEl = document.getElementById(`special-final-${s.key}`);
+        if (num && num.value !== String(info.base)) num.value = info.base;
+        if (range && range.value !== String(info.base)) range.value = info.base;
+
+        const parts = [];
+        if (info.trait) parts.push(`trait ${info.trait > 0 ? '+' : ''}${info.trait}`);
+        if (info.implant) parts.push(`implant +${info.implant}`);
+        if (info.lr) parts.push(`LR +${info.lr}`);
+        if (info.spine) parts.push(`OWB spine +${info.spine}`);
+        mods.textContent = parts.length ? parts.join(', ') : '—';
+
+        const over = info.raw > 10;
+        const under = info.raw < 1;
+        finalEl.innerHTML = `<span class="final-val">${info.final}</span> <span class="muted">final</span>${over ? ' <span class="pill warn">over 10</span>' : ''}${under ? ' <span class="pill warn">under 1</span>' : ''}`;
+      }
+
+      const left = pointsLeft();
+      const pill = document.getElementById('points-pill');
+      pill.textContent = `Points left: ${left} / 5`;
+      pill.className = 'pill ' + (left === 0 ? 'good' : left < 0 ? 'warn' : '');
+      document.getElementById('base-total').textContent = pointsUsed();
+    }
+
+    function renderTraits() {
+      const container = document.getElementById('traits-list');
+      container.innerHTML = '';
+      for (const t of TRAITS) {
+        const div = document.createElement('div');
+        div.className = 'trait' + (state.traits.has(t.id) ? ' effect' : '');
+        const checked = state.traits.has(t.id) ? 'checked' : '';
+        const disabled = (!state.traits.has(t.id) && state.traits.size >= 2) ? 'disabled' : '';
+        div.innerHTML = `
+          <label>
+            <input type="checkbox" data-trait="${t.id}" ${checked} ${disabled}>
+            <div>
+              <div class="trait-name">${t.name}</div>
+              <div class="trait-desc">${t.desc}</div>
+            </div>
+          </label>
+        `;
+        container.appendChild(div);
+      }
+
+      container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const id = e.target.getAttribute('data-trait');
+          if (e.target.checked) {
+            if (state.traits.size < 2) state.traits.add(id);
+          } else {
+            state.traits.delete(id);
+          }
+          render();
+        });
+      });
+
+      const pill = document.getElementById('traits-pill');
+      pill.textContent = `Traits selected: ${state.traits.size} / 2`;
+      pill.className = 'pill ' + (state.traits.size <= 2 ? 'good' : 'warn');
+    }
+
+    function renderSkills() {
+      const container = document.getElementById('skills-grid');
+      const skills = calcSkills();
+      container.innerHTML = '';
+
+      const header = document.createElement('div');
+      header.className = 'skill-row header';
+      header.innerHTML = `
+        <div>Skill</div>
+        <div>Tag</div>
+        <div>Base</div>
+        <div>Final</div>
+        <div class="skill-note">Notes</div>
+      `;
+      container.appendChild(header);
+
+      for (const sk of skills) {
+        const row = document.createElement('div');
+        row.className = 'skill-row';
+        const checked = state.tags.has(sk.key) ? 'checked' : '';
+        const disabled = (!state.tags.has(sk.key) && state.tags.size >= 3) ? 'disabled' : '';
+        const notes = [];
+        notes.push(`from ${sk.stat}`);
+        if (sk.tag) notes.push('tag +15');
+        if (sk.trait) notes.push(`trait ${sk.trait > 0 ? '+' : ''}${sk.trait}`);
+        row.innerHTML = `
+          <div class="skill-name">${sk.name}</div>
+          <div class="tag-check">
+            <input type="checkbox" data-tag="${sk.key}" ${checked} ${disabled}>
+          </div>
+          <div class="num muted">${sk.base}</div>
+          <div class="num final-val">${sk.total}</div>
+          <div class="skill-note small">${notes.join(', ')}</div>
+        `;
+        container.appendChild(row);
+      }
+
+      container.querySelectorAll('input[data-tag]').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const key = e.target.getAttribute('data-tag');
+          if (e.target.checked) {
+            if (state.tags.size < 3) state.tags.add(key);
+          } else {
+            state.tags.delete(key);
+          }
+          render();
+        });
+      });
+
+      const pill = document.getElementById('tags-pill');
+      pill.textContent = `Tags selected: ${state.tags.size} / 3`;
+      pill.className = 'pill ' + (state.tags.size === 3 ? 'good' : '');
+    }
+
+    function renderImplants() {
+      const container = document.getElementById('implant-list');
+      container.innerHTML = '';
+
+      const specials = finalSpecials();
+      const capacity = implantCapacity();
+      const used = state.implants.size;
+
+      for (const s of SPECIALS) {
+        const row = document.createElement('div');
+        row.className = 'implant-row';
+        const checked = state.implants.has(s.key) ? 'checked' : '';
+        const atCapacity = !state.implants.has(s.key) && used >= capacity;
+        const wouldWaste = !state.implants.has(s.key) && specials[s.key].raw >= 10;
+        const disabled = atCapacity ? 'disabled' : '';
+        const noteParts = [];
+        if (s.key === 'END') noteParts.push('Raises END but not implant capacity');
+        if (wouldWaste) noteParts.push('No effect (stat already at 10)');
+        if (atCapacity) noteParts.push('No implant slots left');
+
+        row.innerHTML = `
+          <label style="display:flex; gap:8px; align-items:flex-start; cursor:pointer;">
+            <input type="checkbox" data-implant="${s.key}" ${checked} ${disabled} style="margin-top:3px;">
+            <div>
+              <div><strong>${s.name} Implant</strong> <span class="muted">(+1 ${s.key})</span></div>
+              <div class="small">${noteParts.join(' • ') || 'Permanent +1 to ' + s.name + '.'}</div>
+            </div>
+          </label>
+          <div class="small muted">Current: ${specials[s.key].base}</div>
+          <div class="small">Final: <span class="final-val">${specials[s.key].final}</span></div>
+        `;
+        container.appendChild(row);
+      }
+
+      container.querySelectorAll('input[data-implant]').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const key = e.target.getAttribute('data-implant');
+          if (e.target.checked) {
+            if (state.implants.size < implantCapacity()) {
+              state.implants.add(key);
+            }
+          } else {
+            state.implants.delete(key);
+            // If removing END implant reduced capacity below used count, trim excess (rare edge case)
+            while (state.implants.size > implantCapacity()) {
+              // remove a non-END implant if possible
+              const toRemove = Array.from(state.implants).find(k => k !== 'END') || Array.from(state.implants)[0];
+              if (!toRemove) break;
+              state.implants.delete(toRemove);
+            }
+          }
+          render();
+        });
+      });
+
+      const pill = document.getElementById('implant-pill');
+      const over = used > capacity;
+      pill.textContent = `Implants used: ${used} / ${capacity}`;
+      pill.className = 'pill ' + (over ? 'warn' : (used === capacity ? 'good' : ''));
+
+      const endPill = document.getElementById('end-pill');
+      endPill.textContent = `END for slots: ${capacity}`;
+    }
+
+    function renderDerived() {
+      const container = document.getElementById('derived-stats');
+      container.innerHTML = '';
+      for (const item of derivedStats()) {
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.innerHTML = `<span class="label">${item.label}</span><span class="value">${item.value}</span>`;
+        container.appendChild(div);
+      }
+    }
+
+    function renderSummary() {
+      const specials = finalSpecials();
+      const skills = calcSkills().slice().sort((a, b) => b.total - a.total);
+      const traits = Array.from(state.traits).map(id => getTraitById(id).name);
+      const tags = SKILLS.filter(s => state.tags.has(s.key)).map(s => s.name);
+      const implants = SPECIALS.filter(s => state.implants.has(s.key)).map(s => s.name);
+      const lr = state.lr ? SPECIALS.find(s => s.key === state.lr).name : 'None';
+      const spine = state.spine === 'spineless' ? 'Spineless (+1 STR, +1 DT)' : state.spine === 'reinforced' ? 'Reinforced Spine (+2 STR, +2 DT)' : 'None';
+
+      const specialLine = SPECIALS.map(s => `${s.key} ${specials[s.key].final}`).join(' | ');
+      const topSkills = skills.slice(0, 5).map(s => `${s.name} ${s.total}`).join(', ');
+
+      document.getElementById('build-summary').innerHTML = `
+        <div style="margin-bottom:8px;"><strong style="color:#f0dcae;">SPECIAL (final):</strong> ${specialLine}</div>
+        <div style="margin-bottom:8px;"><strong style="color:#f0dcae;">Traits:</strong> ${traits.length ? traits.join(', ') : 'None'}</div>
+        <div style="margin-bottom:8px;"><strong style="color:#f0dcae;">Tag skills:</strong> ${tags.length ? tags.join(', ') : 'None selected'}</div>
+        <div style="margin-bottom:8px;"><strong style="color:#f0dcae;">Lonesome Road bonus:</strong> ${lr}</div>
+        <div style="margin-bottom:8px;"><strong style="color:#f0dcae;">OWB spine:</strong> ${spine}</div>
+        <div style="margin-bottom:8px;"><strong style="color:#f0dcae;">SPECIAL implants:</strong> ${implants.length ? implants.join(', ') : 'None'}</div>
+        <div><strong style="color:#f0dcae;">Top starting skills:</strong> ${topSkills}</div>
+      `;
+    }
+
+    function buildSummaryText() {
+      const specials = finalSpecials();
+      const skills = calcSkills();
+      const traits = Array.from(state.traits).map(id => getTraitById(id).name);
+      const tags = SKILLS.filter(s => state.tags.has(s.key)).map(s => s.name);
+      const implants = SPECIALS.filter(s => state.implants.has(s.key)).map(s => s.name);
+      const lr = state.lr ? SPECIALS.find(s => s.key === state.lr).name : 'None';
+      const spine = state.spine === 'spineless' ? 'Spineless (+1 STR, +1 DT)' : state.spine === 'reinforced' ? 'Reinforced Spine (+2 STR, +2 DT)' : 'None';
+
+      const lines = [];
+      lines.push('Tales of Two Wastelands Build');
+      lines.push('');
+      lines.push('SPECIAL (base -> final):');
+      for (const s of SPECIALS) {
+        const v = specials[s.key];
+        lines.push(`- ${s.name} (${s.key}): ${v.base} -> ${v.final}`);
+      }
+      lines.push('');
+      lines.push('Traits: ' + (traits.length ? traits.join(', ') : 'None'));
+      lines.push('Tag Skills: ' + (tags.length ? tags.join(', ') : 'None'));
+      lines.push('Lonesome Road +1 SPECIAL: ' + lr);
+      lines.push('OWB Spine: ' + spine);
+      lines.push('SPECIAL Implants (NV Medical Clinic): ' + (implants.length ? implants.join(', ') : 'None'));
+      lines.push('');
+      lines.push('Skills (starting):');
+      for (const sk of skills) {
+        lines.push(`- ${sk.name}: ${sk.total}${state.tags.has(sk.key) ? ' [TAG]' : ''}`);
+      }
+      return lines.join('\n');
+    }
+
+    let specialsBuilt = false;
+
+    function render() {
+      enforceImplantCapacity();
+      if (!specialsBuilt) {
+        buildSpecials();
+        specialsBuilt = true;
+      }
+      syncSpecialUI();
+      renderTraits();
+      renderSkills();
+      renderImplants();
+      renderDerived();
+      renderSummary();
+    }
+
+    document.getElementById('reset-special').addEventListener('click', () => {
+      state.base = { STR: 5, PER: 5, END: 5, CHA: 5, INT: 5, AGI: 5, LCK: 5 };
+      render();
+    });
+
+    document.getElementById('lr-bonus').addEventListener('change', (e) => {
+      state.lr = e.target.value;
+      render();
+    });
+
+    document.getElementById('owb-spine').addEventListener('change', (e) => {
+      state.spine = e.target.value;
+      render();
+    });
+
+    document.getElementById('copy-summary').addEventListener('click', async () => {
+      const text = buildSummaryText();
+      const status = document.getElementById('copy-status');
+      try {
+        await navigator.clipboard.writeText(text);
+        status.textContent = 'Copied.';
+      } catch (err) {
+        // Fallback
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          status.textContent = 'Copied.';
+        } catch (e) {
+          status.textContent = 'Could not copy automatically.';
+        }
+        document.body.removeChild(ta);
+      }
+      setTimeout(() => { status.textContent = ''; }, 1500);
+    });
+
+    render();
+  </script>
+</body>
+</html>

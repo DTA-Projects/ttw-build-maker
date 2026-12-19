@@ -2,6 +2,10 @@
 
 A single-page Fallout: New Vegas / Tales of Two Wastelands character build planner.
 
+[![Launch TTW Build Maker](https://img.shields.io/badge/Launch-TTW%20Build%20Maker-d7a85a?style=for-the-badge&logo=github&logoColor=white)](https://dta-projects.github.io/ttw-build-maker/)
+
+[Open TTW Build Maker in your browser](https://dta-projects.github.io/ttw-build-maker/)
+
 ## Features
 - SPECIAL allocation (base 1-10, 40-point total)
 - Trait selection (up to 2)
@@ -10,4 +14,8 @@ A single-page Fallout: New Vegas / Tales of Two Wastelands character build plann
 - Derived stats and copyable build summary
 
 ## Usage
-Open `index.html` in a web browser.
+### Online
+Click the launch button above to use the planner directly in your browser. No installation or account is required.
+
+### Offline
+[Download the repository as a ZIP](https://github.com/DTA-Projects/ttw-build-maker/archive/refs/heads/main.zip), extract it, and open `index.html` in a web browser.

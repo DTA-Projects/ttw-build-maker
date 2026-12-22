@@ -1,24 +1,17 @@
 # TTW Build Maker
 
-A single-page Fallout: New Vegas / Tales of Two Wastelands character build planner.
+[Open the planner](https://dta-projects.github.io/ttw-build-maker/) to plan a character for Fallout: New Vegas or Tale of Two Wastelands. You can use it without an account.
 
-[![Launch TTW Build Maker](https://img.shields.io/badge/Launch-TTW%20Build%20Maker-d7a85a?style=for-the-badge&logo=github&logoColor=white)](https://dta-projects.github.io/ttw-build-maker/)
+## Plan a build
 
-[Open TTW Build Maker in your browser](https://dta-projects.github.io/ttw-build-maker/)
+1. Split 40 points across your seven SPECIAL attributes. Keep each attribute between 1 and 10.
+2. Pick up to two traits and tag three skills. Each tagged skill gets 15 extra points.
+3. Add the bonuses you expect to earn. You can account for the Lonesome Road point, choose between Spineless and Reinforced Spine from Old World Blues, and include implants from the New Vegas Medical Clinic.
+4. Check your derived stats and copy the summary. To compare two builds, save the first summary before changing your choices.
 
-## Features
-- SPECIAL allocation (base 1-10, 40-point total)
-- Trait selection (up to 2)
-- Tag skills (3, +15 bonus)
-- Permanent bonuses: Lonesome Road +1 SPECIAL, Old World Blues Spineless/Reinforced Spine choice, and New Vegas Medical Clinic SPECIAL implants
-- Derived stats and copyable build summary
+## Offline use
 
-## Usage
-### Online
-Click the launch button above to use the planner directly in your browser. No installation or account is required.
-
-### Offline
-[Download the repository as a ZIP](https://github.com/DTA-Projects/ttw-build-maker/archive/refs/heads/main.zip), extract it, and open `index.html` in a web browser.
+[Download the ZIP](https://github.com/DTA-Projects/ttw-build-maker/archive/refs/heads/main.zip), extract it and open `index.html` in your browser.
 
 ## License
 
